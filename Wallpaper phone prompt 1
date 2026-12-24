@@ -1,0 +1,1408 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>WALLORA – 4K Wallpapers</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons for crisp, premium mobile icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        amoled: '#000000',
+                        surface: '#0C0C0E',
+                        surfaceLight: '#16161A',
+                        accentPurple: '#8B5CF6',
+                        accentBlue: '#3B82F6',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(24px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base AMOLED Styles */
+        html, body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+            -webkit-overflow-scrolling: touch;
+            user-select: none;
+        }
+
+        /* Subtle Ambient AMOLED Gradient Glows */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            background: 
+                radial-gradient(circle at 15% -5%, rgba(139, 92, 246, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+        }
+
+        /* Hide Scrollbars for clean mobile look */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Glassmorphism Effects */
+        .glass-nav {
+            background: rgba(10, 10, 12, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Wallpaper Card Smooth Hover/Tap */
+        .wall-card {
+            transition: transform 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            content-visibility: auto;
+            contain-intrinsic-size: 180px 270px;
+        }
+        .wall-card:active {
+            transform: scale(0.96);
+        }
+
+        /* Category Pill Active State */
+        .cat-pill.active {
+            background: linear-gradient(135deg, #8B5CF6, #3B82F6);
+            border-color: transparent;
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.35);
+        }
+
+        /* Safe Area Padding for Modern Android Devices */
+        .safe-bottom {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
+        .safe-top {
+            padding-top: max(1rem, env(safe-area-inset-top));
+        }
+
+        /* Heart Pop Animation */
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.35); }
+            100% { transform: scale(1); }
+        }
+        .heart-pop {
+            animation: heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Targeted brightness & overlay adjustment for w6 (Stealth Coupe) */
+        .stealth-coupe-img {
+            filter: brightness(1.15) contrast(1.05);
+        }
+        .stealth-coupe-overlay {
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.05) 55%, transparent 100%);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Subtle Ambient Background -->
+    <div class="ambient-bg"></div>
+
+    <!-- Main App Container (Centered mobile-first frame on larger screens) -->
+    <div class="relative z-10 w-full max-w-md mx-auto min-h-screen flex flex-col bg-transparent shadow-2xl">
+
+        <!-- TOP HEADER -->
+        <header id="app-header" class="sticky top-0 z-30 safe-top px-5 pb-3 pt-4 flex items-center justify-between bg-gradient-to-b from-black via-black/90 to-transparent">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-accentPurple to-accentBlue flex items-center justify-center shadow-lg shadow-purple-500/20">
+                    <i class="ph-fill ph-sparkle text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight leading-none bg-gradient-to-r from-white via-purple-100 to-blue-200 bg-clip-text text-transparent">
+                        WALLORA
+                    </h1>
+                    <p class="text-[10px] font-medium text-neutral-400 tracking-widest uppercase mt-0.5">4K Wallpapers</p>
+                </div>
+            </div>
+
+            <button id="header-search-btn" onclick="switchTab('search')" aria-label="Search" class="w-10 h-10 rounded-full glass-pill flex items-center justify-center text-neutral-200 hover:text-white active:scale-90 transition-all">
+                <i class="ph ph-magnifying-glass text-xl"></i>
+            </button>
+        </header>
+
+        <!-- MAIN SCROLLABLE CONTENT -->
+        <main class="flex-1 px-4 pb-28 overflow-x-hidden">
+
+            <!-- ======================== -->
+            <!-- SCREEN 1: HOME SCREEN    -->
+            <!-- ======================== -->
+            <section id="screen-home" class="screen-view animate-fade-in">
+                
+                <!-- Categories Horizontal Strip -->
+                <div class="mt-2 mb-5">
+                    <div id="categories-container" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1 px-1">
+                        <!-- Dynamically populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Featured Hero Carousel -->
+                <div id="featured-section" class="mb-7">
+                    <div class="flex items-center justify-between px-1 mb-3">
+                        <h2 class="text-base font-bold text-white flex items-center gap-1.5">
+                            <i class="ph-fill ph-flame text-accentPurple"></i> Featured
+                        </h2>
+                        <span class="text-[11px] font-medium text-neutral-400">Ultra HD</span>
+                    </div>
+                    
+                    <div id="featured-carousel" class="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 px-1">
+                        <!-- Dynamically populated via JS -->
+                    </div>
+                </div>
+
+                <!-- All Wallpapers Grid Section -->
+                <div>
+                    <div class="flex items-center justify-between px-1 mb-3">
+                        <h2 id="grid-section-title" class="text-base font-bold text-white">Trending Now</h2>
+                        <span id="grid-count" class="text-[11px] font-medium text-neutral-400">0 walls</span>
+                    </div>
+                    
+                    <div id="home-wallpaper-grid" class="grid grid-cols-2 gap-3.5">
+                        <!-- Dynamically populated via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================== -->
+            <!-- SCREEN 2: SEARCH SCREEN  -->
+            <!-- ======================== -->
+            <section id="screen-search" class="screen-view hidden animate-fade-in">
+                <div class="mt-2 mb-5">
+                    <h2 class="text-xl font-bold text-white mb-3 px-1">Discover</h2>
+                    <div class="relative">
+                        <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 text-lg"></i>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="Search AMOLED, Abstract, Neon..." 
+                            autocomplete="off"
+                            class="w-full bg-surfaceLight border border-white/10 rounded-2xl py-3.5 pl-11 pr-10 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-accentPurple focus:ring-1 focus:ring-accentPurple transition-all"
+                        >
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">
+                            <i class="ph ph-x text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Search Tags -->
+                <div id="search-tags" class="mb-6 px-1">
+                    <p class="text-xs font-medium text-neutral-400 mb-2.5">Popular Tags</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="applySearchTag('AMOLED')" class="px-3.5 py-1.5 rounded-full glass-pill text-xs text-neutral-200 active:scale-95 transition">AMOLED</button>
+                        <button onclick="applySearchTag('Cyberpunk')" class="px-3.5 py-1.5 rounded-full glass-pill text-xs text-neutral-200 active:scale-95 transition">Cyberpunk</button>
+                        <button onclick="applySearchTag('Minimal')" class="px-3.5 py-1.5 rounded-full glass-pill text-xs text-neutral-200 active:scale-95 transition">Minimal</button>
+                        <button onclick="applySearchTag('Nature')" class="px-3.5 py-1.5 rounded-full glass-pill text-xs text-neutral-200 active:scale-95 transition">Nature</button>
+                        <button onclick="applySearchTag('Space')" class="px-3.5 py-1.5 rounded-full glass-pill text-xs text-neutral-200 active:scale-95 transition">Space</button>
+                        <button onclick="applySearchTag('Cars')" class="px-3.5 py-1.5 rounded-full glass-pill text-xs text-neutral-200 active:scale-95 transition">Cars</button>
+                    </div>
+                </div>
+
+                <!-- Search Results Grid -->
+                <div id="search-results-grid" class="grid grid-cols-2 gap-3.5">
+                    <!-- Dynamically populated via JS -->
+                </div>
+
+                <!-- Empty Search State -->
+                <div id="search-empty-state" class="hidden flex-col items-center justify-center py-20 text-center">
+                    <div class="w-16 h-16 rounded-full bg-surfaceLight flex items-center justify-center mb-4 border border-white/5">
+                        <i class="ph ph-magnifying-glass text-2xl text-neutral-500"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-white">No wallpapers found</h3>
+                    <p class="text-xs text-neutral-400 mt-1 max-w-[200px]">Try searching for another keyword or category.</p>
+                </div>
+            </section>
+
+            <!-- ======================== -->
+            <!-- SCREEN 3: FAVORITES      -->
+            <!-- ======================== -->
+            <section id="screen-favorites" class="screen-view hidden animate-fade-in">
+                <div class="mt-2 mb-5 px-1 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Favorites</h2>
+                        <p id="fav-subtitle" class="text-xs text-neutral-400 mt-0.5">Your saved collection</p>
+                    </div>
+                </div>
+
+                <div id="favorites-grid" class="grid grid-cols-2 gap-3.5">
+                    <!-- Dynamically populated via JS -->
+                </div>
+
+                <!-- Empty Favorites State -->
+                <div id="favorites-empty-state" class="hidden flex-col items-center justify-center py-24 text-center">
+                    <div class="w-16 h-16 rounded-full bg-surfaceLight flex items-center justify-center mb-4 border border-white/5">
+                        <i class="ph-fill ph-heart text-2xl text-neutral-600"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-white">No favorites yet</h3>
+                    <p class="text-xs text-neutral-400 mt-1 max-w-[220px]">Tap the heart icon on any wallpaper to save it here for quick access.</p>
+                    <button onclick="switchTab('home')" class="mt-5 px-5 py-2.5 rounded-full bg-gradient-to-r from-accentPurple to-accentBlue text-xs font-semibold text-white shadow-lg shadow-purple-500/25 active:scale-95 transition">
+                        Explore Wallpapers
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ======================== -->
+        <!-- BOTTOM NAVIGATION BAR    -->
+        <!-- ======================== -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 glass-nav safe-bottom px-6 pt-2.5">
+            <div class="flex items-center justify-around">
+                
+                <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl transition-all text-white">
+                    <i class="ph-fill ph-house text-2xl transition-transform"></i>
+                    <span class="text-[10px] font-semibold tracking-wide">Home</span>
+                </button>
+
+                <button onclick="switchTab('search')" data-tab="search" class="nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl transition-all text-neutral-500">
+                    <i class="ph ph-magnifying-glass text-2xl transition-transform"></i>
+                    <span class="text-[10px] font-medium tracking-wide">Search</span>
+                </button>
+
+                <button onclick="switchTab('favorites')" data-tab="favorites" class="nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl transition-all text-neutral-500">
+                    <div class="relative">
+                        <i class="ph ph-heart text-2xl transition-transform"></i>
+                        <span id="nav-fav-badge" class="hidden absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-accentPurple"></span>
+                    </div>
+                    <span class="text-[10px] font-medium tracking-wide">Favorites</span>
+                </button>
+
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- ======================== -->
+    <!-- FULLSCREEN PREVIEW MODAL -->
+    <!-- ======================== -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-black flex-col justify-between animate-fade-in">
+        <!-- Wallpaper Image Background -->
+        <img id="modal-img" src="" alt="Wallpaper Preview" decoding="async" onerror="handleImageError(this)" class="absolute inset-0 w-full h-full object-cover">
+        
+        <!-- Subtle top & bottom gradients for legibility -->
+        <div id="modal-gradient" class="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/90 pointer-events-none"></div>
+
+        <!-- Modal Top Bar -->
+        <div class="relative z-10 safe-top px-5 pt-4 flex items-center justify-between">
+            <button onclick="closeModal()" aria-label="Close Preview" class="w-10 h-10 rounded-full bg-black/50 backdrop-blur-md border border-white/10 flex items-center justify-center text-white active:scale-90 transition">
+                <i class="ph ph-caret-left text-xl"></i>
+            </button>
+            <div class="px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10">
+                <span id="modal-resolution" class="text-[11px] font-semibold text-white tracking-wider">1080px wide</span>
+            </div>
+        </div>
+
+        <!-- Modal Bottom Info & Actions -->
+        <div class="relative z-10 safe-bottom px-5 pb-6 animate-slide-up">
+            <div class="mb-5">
+                <span id="modal-category" class="inline-block px-2.5 py-0.5 rounded-md bg-accentPurple/30 border border-accentPurple/40 text-purple-200 text-[10px] font-semibold uppercase tracking-wider mb-2">
+                    Category
+                </span>
+                <h2 id="modal-title" class="text-2xl font-bold text-white leading-tight">Wallpaper Title</h2>
+                <p id="modal-author" class="text-xs text-neutral-300 mt-1">WALLORA Curated</p>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button id="modal-fav-btn" onclick="toggleFavoriteFromModal()" class="flex-1 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center gap-2 text-sm font-semibold text-white active:scale-95 transition">
+                    <i id="modal-fav-icon" class="ph ph-heart text-xl"></i>
+                    <span id="modal-fav-text">Save to Favorites</span>
+                </button>
+                <button id="modal-download-btn" onclick="downloadWallpaper()" aria-label="Download Wallpaper" class="w-14 h-[50px] rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center text-white active:scale-95 transition disabled:opacity-60 disabled:cursor-not-allowed">
+                    <i id="modal-download-icon" class="ph ph-download-simple text-xl"></i>
+                </button>
+                <button onclick="openOriginalImage()" aria-label="Open Full Resolution" class="w-14 h-[50px] rounded-2xl bg-gradient-to-br from-accentPurple to-accentBlue flex items-center justify-center text-white shadow-lg shadow-purple-500/30 active:scale-95 transition">
+                    <i class="ph ph-arrow-square-out text-xl"></i>
+                </button>
+            </div>
+
+            <button id="modal-set-wallpaper-btn" onclick="setAsWallpaper()" aria-label="Set as Wallpaper" class="w-full mt-3 py-3.5 rounded-2xl bg-gradient-to-r from-accentPurple to-accentBlue flex items-center justify-center gap-2 text-sm font-semibold text-white shadow-lg shadow-purple-500/25 active:scale-95 transition disabled:opacity-60 disabled:cursor-not-allowed">
+                <i id="modal-set-wallpaper-icon" class="ph ph-device-mobile-camera text-xl"></i>
+                <span id="modal-set-wallpaper-text">Set Wallpaper</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div class="px-4 py-2.5 rounded-full bg-surfaceLight/95 backdrop-blur-md border border-white/10 shadow-2xl flex items-center gap-2">
+            <i id="toast-icon" class="ph-fill ph-check-circle text-accentPurple text-base"></i>
+            <span id="toast-msg" class="text-xs font-medium text-white">Notification</span>
+        </div>
+    </div>
+
+    <!-- ======================== -->
+    <!-- APPLICATION LOGIC        -->
+    <!-- ======================== -->
+    <script>
+        /**
+         * WALLORA - 4K Wallpapers Core Application
+         * Clean, modular state management ready for WebView / Capacitor Android APK wrapping.
+         */
+
+        // Curated real high-resolution wallpapers (36 unique entries preserved)
+        const WALLPAPERS = [
+            {
+                id: 'w1',
+                title: 'Cosmic Violet',
+                category: 'AMOLED',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: true,
+                tags: ['amoled', 'space', 'purple', 'dark', 'nebula'],
+                url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w2',
+                title: 'Neon Horizon',
+                category: 'Cyberpunk',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: true,
+                tags: ['cyberpunk', 'neon', 'city', 'night', 'blue'],
+                url: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w3',
+                title: 'Obsidian Waves',
+                category: 'Abstract',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: true,
+                tags: ['abstract', 'dark', 'minimal', 'waves', 'amoled'],
+                url: 'https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w4',
+                title: 'Midnight Peak',
+                category: 'Nature',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: false,
+                tags: ['nature', 'mountain', 'night', 'stars', 'dark'],
+                url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w5',
+                title: 'Deep Nebula',
+                category: 'Space',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: false,
+                tags: ['space', 'galaxy', 'stars', 'amoled', 'purple'],
+                url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w6',
+                title: 'Stealth Coupe',
+                category: 'Cars',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: false,
+                tags: ['cars', 'dark', 'luxury', 'black', 'auto'],
+                url: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w7',
+                title: 'Liquid Prism',
+                category: 'Abstract',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: false,
+                tags: ['abstract', '3d', 'colorful', 'gradient', 'blue'],
+                url: 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w8',
+                title: 'Minimal Eclipse',
+                category: 'Minimal',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: false,
+                tags: ['minimal', 'dark', 'amoled', 'black', 'clean'],
+                url: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w9',
+                title: 'Tokyo Rain',
+                category: 'Cyberpunk',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: false,
+                tags: ['cyberpunk', 'tokyo', 'neon', 'rain', 'night'],
+                url: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w10',
+                title: 'Aurora Borealis',
+                category: 'Nature',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: false,
+                tags: ['nature', 'aurora', 'sky', 'night', 'green'],
+                url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w11',
+                title: 'Violet Silk',
+                category: 'AMOLED',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: false,
+                tags: ['amoled', 'purple', 'abstract', 'silk', 'dark'],
+                url: 'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w12',
+                title: 'Void Geometry',
+                category: 'Minimal',
+                resolution: '1080px wide',
+                author: 'WALLORA Studio',
+                featured: false,
+                tags: ['minimal', 'geometry', 'dark', 'amoled', '3d'],
+                url: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w13',
+                title: 'Midnight Flow',
+                category: 'AMOLED',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['amoled', 'dark', 'black', 'abstract', 'flow'],
+                url: 'https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w14',
+                title: 'Black Velvet',
+                category: 'AMOLED',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['amoled', 'dark', 'black', 'texture', 'minimal'],
+                url: 'https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w15',
+                title: 'Dark Smoke',
+                category: 'AMOLED',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['amoled', 'smoke', 'black', 'dark', 'moody'],
+                url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w16',
+                title: 'Noir Mist',
+                category: 'AMOLED',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['amoled', 'noir', 'dark', 'fog', 'minimal'],
+                url: 'https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w17',
+                title: 'Color Drift',
+                category: 'Abstract',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['abstract', 'gradient', 'fluid', 'art', 'color'],
+                url: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w18',
+                title: 'Acrylic Storm',
+                category: 'Abstract',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['abstract', 'paint', 'texture', 'blue', 'dark'],
+                url: 'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w19',
+                title: 'Chromatic Wave',
+                category: 'Abstract',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['abstract', 'wave', 'purple', 'gradient', 'digital'],
+                url: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w20',
+                title: 'Prism Silk',
+                category: 'Abstract',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['abstract', 'prism', 'silk', 'modern', 'art'],
+                url: 'https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w21',
+                title: 'Neon Alley',
+                category: 'Cyberpunk',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['cyberpunk', 'neon', 'street', 'night', 'city'],
+                url: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w22',
+                title: 'Electric Night',
+                category: 'Cyberpunk',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['cyberpunk', 'lights', 'neon', 'urban', 'night'],
+                url: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w23',
+                title: 'Cyber Glow',
+                category: 'Cyberpunk',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['cyberpunk', 'glow', 'purple', 'blue', 'future'],
+                url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w24',
+                title: 'Future District',
+                category: 'Cyberpunk',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['cyberpunk', 'cityscape', 'neon', 'dark', 'tokyo'],
+                url: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w25',
+                title: 'Silent Arch',
+                category: 'Minimal',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['minimal', 'architecture', 'clean', 'shadow', 'modern'],
+                url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w26',
+                title: 'Concrete Calm',
+                category: 'Minimal',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['minimal', 'concrete', 'geometry', 'simple', 'dark'],
+                url: 'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w27',
+                title: 'Monolith Lines',
+                category: 'Minimal',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['minimal', 'lines', 'monochrome', 'architecture', 'clean'],
+                url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w28',
+                title: 'Alpine Dusk',
+                category: 'Nature',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['nature', 'mountain', 'dusk', 'landscape', 'calm'],
+                url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w29',
+                title: 'Misty Pines',
+                category: 'Nature',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['nature', 'forest', 'fog', 'trees', 'dark'],
+                url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w30',
+                title: 'Ocean Twilight',
+                category: 'Nature',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['nature', 'ocean', 'sea', 'twilight', 'blue'],
+                url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w31',
+                title: 'Starlight Ridge',
+                category: 'Space',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['space', 'stars', 'milky way', 'night', 'galaxy'],
+                url: 'https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w32',
+                title: 'Cosmic Dust',
+                category: 'Space',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['space', 'cosmos', 'nebula', 'stars', 'dark'],
+                url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w33',
+                title: 'Lunar Glow',
+                category: 'Space',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['space', 'moon', 'night', 'amoled', 'stars'],
+                url: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w34',
+                title: 'Night GT',
+                category: 'Cars',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['cars', 'sports', 'night', 'dark', 'speed'],
+                url: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w35',
+                title: 'Crimson Drive',
+                category: 'Cars',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['cars', 'supercar', 'red', 'dark', 'auto'],
+                url: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=1080&q=85'
+            },
+            {
+                id: 'w36',
+                title: 'Track Beast',
+                category: 'Cars',
+                resolution: '1080px wide',
+                author: 'Unsplash Curator',
+                featured: false,
+                tags: ['cars', 'racing', 'luxury', 'black', 'performance'],
+                url: 'https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?auto=format&fit=crop&w=1080&q=85'
+            }
+        ];
+
+        const CATEGORIES = ['All', 'AMOLED', 'Abstract', 'Cyberpunk', 'Minimal', 'Nature', 'Space', 'Cars'];
+
+        // Safe localStorage helpers to prevent crashes in restricted WebViews or private browsing
+        function loadFavorites() {
+            try {
+                const raw = localStorage.getItem('wallora_favorites');
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                const validIds = new Set(WALLPAPERS.map(w => w.id));
+                return [...new Set(parsed.filter(id => typeof id === 'string' && validIds.has(id)))];
+            } catch (error) {
+                console.warn('WALLORA Storage Read Error:', error);
+                return [];
+            }
+        }
+
+        function saveFavorites(favoritesList) {
+            try {
+                localStorage.setItem('wallora_favorites', JSON.stringify(favoritesList));
+            } catch (error) {
+                console.warn('WALLORA Storage Write Error:', error);
+            }
+        }
+
+        // Application State
+        let state = {
+            currentTab: 'home',
+            selectedCategory: 'All',
+            favorites: loadFavorites(),
+            activeModalWallpaper: null,
+            searchQuery: ''
+        };
+
+        let listenersInitialized = false;
+        let focusTimeout = null;
+
+        // DOM Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderFeatured();
+            renderHomeGrid();
+            renderFavorites();
+            updateNavFavBadge();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            if (listenersInitialized) return;
+            listenersInitialized = true;
+
+            const searchInput = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const nextQuery = (e.target.value || '').trim().toLowerCase();
+                    if (nextQuery === state.searchQuery) return;
+                    state.searchQuery = nextQuery;
+                    if (clearBtn) {
+                        clearBtn.classList.toggle('hidden', !state.searchQuery);
+                    }
+                    renderSearchResults();
+                });
+            }
+
+            // Handle hardware/browser Escape key for modal
+            window.addEventListener('keydown', (e) => {
+                const modal = document.getElementById('preview-modal');
+                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+        }
+
+        // ===========================
+        // NAVIGATION LOGIC
+        // ===========================
+        function switchTab(tabId) {
+            if (!tabId) return;
+            state.currentTab = tabId;
+
+            if (focusTimeout) {
+                clearTimeout(focusTimeout);
+                focusTimeout = null;
+            }
+
+            // Toggle screen visibility
+            document.querySelectorAll('.screen-view').forEach(el => el.classList.add('hidden'));
+            const targetScreen = document.getElementById(`screen-${tabId}`);
+            if (targetScreen) {
+                targetScreen.classList.remove('hidden');
+            }
+
+            // Update bottom navigation icons & styling
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.dataset.tab === tabId;
+                const icon = btn.querySelector('i');
+                const label = btn.querySelector('span');
+                
+                btn.classList.toggle('text-white', isTarget);
+                btn.classList.toggle('text-neutral-500', !isTarget);
+                if (label) {
+                    label.classList.toggle('font-semibold', isTarget);
+                    label.classList.toggle('font-medium', !isTarget);
+                }
+
+                // Switch between outline and filled Phosphor icons
+                if (icon) {
+                    if (btn.dataset.tab === 'home') {
+                        icon.className = isTarget ? 'ph-fill ph-house text-2xl' : 'ph ph-house text-2xl';
+                    } else if (btn.dataset.tab === 'search') {
+                        icon.className = isTarget ? 'ph-bold ph-magnifying-glass text-2xl' : 'ph ph-magnifying-glass text-2xl';
+                    } else if (btn.dataset.tab === 'favorites') {
+                        icon.className = isTarget ? 'ph-fill ph-heart text-2xl text-accentPurple' : 'ph ph-heart text-2xl';
+                    }
+                }
+            });
+
+            // Scroll to top smoothly
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Trigger context-specific renders only when switching to that tab
+            if (tabId === 'favorites') {
+                renderFavorites();
+            } else if (tabId === 'search') {
+                renderSearchResults();
+                const searchInput = document.getElementById('search-input');
+                if (searchInput) {
+                    focusTimeout = setTimeout(() => {
+                        searchInput.focus();
+                        focusTimeout = null;
+                    }, 200);
+                }
+            }
+        }
+
+        // ===========================
+        // RENDERING FUNCTIONS
+        // ===========================
+        function renderCategories() {
+            const container = document.getElementById('categories-container');
+            if (!container) return;
+
+            container.innerHTML = CATEGORIES.map(cat => `
+                <button 
+                    type="button"
+                    onclick="selectCategory('${cat}')" 
+                    class="cat-pill whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 glass-pill text-neutral-300 ${state.selectedCategory === cat ? 'active' : ''}"
+                >
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        function selectCategory(category) {
+            if (!category || state.selectedCategory === category) return;
+            state.selectedCategory = category;
+            renderCategories();
+            
+            // Hide featured section when filtering by specific category for cleaner focus
+            const featuredSec = document.getElementById('featured-section');
+            if (featuredSec) {
+                featuredSec.classList.toggle('hidden', category !== 'All');
+            }
+            
+            const gridTitle = document.getElementById('grid-section-title');
+            if (gridTitle) {
+                gridTitle.textContent = category === 'All' ? 'Trending Now' : `${category} Wallpapers`;
+            }
+                
+            renderHomeGrid();
+        }
+
+        function renderFeatured() {
+            const container = document.getElementById('featured-carousel');
+            if (!container) return;
+
+            const featuredWalls = WALLPAPERS.filter(w => w.featured);
+            
+            container.innerHTML = featuredWalls.map(wall => {
+                const isFav = state.favorites.includes(wall.id);
+                const imgClass = wall.id === 'w6' ? 'w-full h-full object-cover stealth-coupe-img' : 'w-full h-full object-cover';
+                const overlayClass = wall.id === 'w6' ? 'absolute inset-0 stealth-coupe-overlay' : 'absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent';
+                return `
+                    <div onclick="openModal('${wall.id}')" class="wall-card relative snap-start shrink-0 w-[78%] aspect-[4/5] rounded-3xl overflow-hidden bg-surface border border-white/10 shadow-xl cursor-pointer">
+                        <img src="${wall.url}" alt="${wall.title}" loading="eager" decoding="async" onerror="handleImageError(this)" class="${imgClass}">
+                        <div class="${overlayClass}"></div>
+                        
+                        <button type="button" onclick="event.stopPropagation(); toggleFavorite('${wall.id}', this)" data-fav-id="${wall.id}" data-fav-variant="featured" aria-label="Favorite" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center">
+                            <i class="${isFav ? 'ph-fill ph-heart text-accentPurple' : 'ph ph-heart text-white'} text-lg"></i>
+                        </button>
+
+                        <div class="absolute bottom-4 left-4 right-4">
+                            <span class="inline-block px-2 py-0.5 rounded-md bg-white/15 backdrop-blur-md text-[9px] font-semibold uppercase tracking-wider text-white mb-1.5">
+                                ${wall.category}
+                            </span>
+                            <h3 class="text-lg font-bold text-white leading-tight truncate">${wall.title}</h3>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHomeGrid() {
+            const container = document.getElementById('home-wallpaper-grid');
+            if (!container) return;
+
+            const filtered = state.selectedCategory === 'All' 
+                ? WALLPAPERS 
+                : WALLPAPERS.filter(w => w.category === state.selectedCategory);
+
+            const countEl = document.getElementById('grid-count');
+            if (countEl) {
+                countEl.textContent = `${filtered.length} walls`;
+            }
+            container.innerHTML = filtered.map(wall => createWallpaperCardHTML(wall)).join('');
+        }
+
+        function renderSearchResults() {
+            const container = document.getElementById('search-results-grid');
+            const emptyState = document.getElementById('search-empty-state');
+            const tagsSection = document.getElementById('search-tags');
+            if (!container || !emptyState || !tagsSection) return;
+
+            if (!state.searchQuery) {
+                tagsSection.classList.remove('hidden');
+                container.innerHTML = WALLPAPERS.slice(0, 6).map(wall => createWallpaperCardHTML(wall)).join('');
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+                return;
+            }
+
+            tagsSection.classList.add('hidden');
+            const results = WALLPAPERS.filter(w => 
+                (w.title && w.title.toLowerCase().includes(state.searchQuery)) ||
+                (w.category && w.category.toLowerCase().includes(state.searchQuery)) ||
+                (Array.isArray(w.tags) && w.tags.some(tag => tag.toLowerCase().includes(state.searchQuery)))
+            );
+
+            if (results.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+                container.innerHTML = results.map(wall => createWallpaperCardHTML(wall)).join('');
+            }
+        }
+
+        function renderFavorites() {
+            const container = document.getElementById('favorites-grid');
+            const emptyState = document.getElementById('favorites-empty-state');
+            const subtitle = document.getElementById('fav-subtitle');
+            if (!container || !emptyState) return;
+
+            const favWalls = WALLPAPERS.filter(w => state.favorites.includes(w.id));
+
+            if (subtitle) {
+                subtitle.textContent = favWalls.length === 1 ? '1 saved wallpaper' : `${favWalls.length} saved wallpapers`;
+            }
+
+            if (favWalls.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+                container.innerHTML = favWalls.map(wall => createWallpaperCardHTML(wall)).join('');
+            }
+        }
+
+        function createWallpaperCardHTML(wall) {
+            if (!wall) return '';
+            const isFav = state.favorites.includes(wall.id);
+            const imgClass = wall.id === 'w6' ? 'w-full h-full object-cover stealth-coupe-img' : 'w-full h-full object-cover';
+            const overlayClass = wall.id === 'w6' ? 'absolute inset-0 stealth-coupe-overlay' : 'absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent';
+            return `
+                <div onclick="openModal('${wall.id}')" class="wall-card relative aspect-[2/3] rounded-2xl overflow-hidden bg-surface border border-white/5 shadow-lg cursor-pointer">
+                    <img src="${wall.url}" alt="${wall.title}" loading="lazy" decoding="async" onerror="handleImageError(this)" class="${imgClass}">
+                    <div class="${overlayClass}"></div>
+                    
+                    <button type="button" onclick="event.stopPropagation(); toggleFavorite('${wall.id}', this)" data-fav-id="${wall.id}" data-fav-variant="grid" aria-label="Favorite" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-center transition">
+                        <i class="${isFav ? 'ph-fill ph-heart text-accentPurple' : 'ph ph-heart text-white'} text-base"></i>
+                    </button>
+
+                    <div class="absolute bottom-3 left-3 right-3">
+                        <h3 class="text-xs font-semibold text-white truncate">${wall.title}</h3>
+                        <p class="text-[10px] text-neutral-400 mt-0.5">${wall.category}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Graceful fallback for broken or unavailable image URLs
+        function handleImageError(img) {
+            if (!img) return;
+            if (img.dataset.fallbackApplied) {
+                img.classList.add('opacity-0', 'invisible');
+                return;
+            }
+            img.dataset.fallbackApplied = 'true';
+            img.src = 'https://placehold.co/1080x1920/0C0C0E/8B5CF6?text=WALLORA';
+            img.classList.add('opacity-80');
+        }
+
+        // ===========================
+        // SEARCH HELPERS
+        // ===========================
+        function applySearchTag(tag) {
+            const input = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (!input) return;
+
+            input.value = tag || '';
+            state.searchQuery = (tag || '').trim().toLowerCase();
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !state.searchQuery);
+            }
+            renderSearchResults();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (!input) return;
+
+            input.value = '';
+            state.searchQuery = '';
+            if (clearBtn) {
+                clearBtn.classList.add('hidden');
+            }
+            renderSearchResults();
+            input.focus();
+        }
+
+        // ===========================
+        // FAVORITES MANAGEMENT
+        // ===========================
+        function toggleFavorite(wallId, btnEl) {
+            if (!wallId) return;
+            const index = state.favorites.indexOf(wallId);
+            const isAdding = index === -1;
+
+            if (isAdding) {
+                state.favorites.push(wallId);
+                showToast('Saved to Favorites', 'ph-fill ph-heart text-accentPurple');
+            } else {
+                state.favorites.splice(index, 1);
+                showToast('Removed from Favorites', 'ph ph-heart-break text-neutral-400');
+            }
+
+            // Persist safely in localStorage
+            saveFavorites(state.favorites);
+
+            // Heart pop micro-animation
+            if (btnEl) {
+                const icon = btnEl.querySelector('i');
+                if (icon) {
+                    icon.classList.add('heart-pop');
+                    setTimeout(() => icon.classList.remove('heart-pop'), 350);
+                }
+            }
+
+            // Targeted DOM sync across featured & grid cards without re-fetching images
+            document.querySelectorAll(`[data-fav-id="${wallId}"]`).forEach(btn => {
+                const icon = btn.querySelector('i');
+                if (!icon) return;
+                const isFeatured = btn.dataset.favVariant === 'featured';
+                const sizeClass = isFeatured ? 'text-lg' : 'text-base';
+                icon.className = isAdding
+                    ? `ph-fill ph-heart text-accentPurple ${sizeClass}`
+                    : `ph ph-heart text-white ${sizeClass}`;
+            });
+
+            if (state.currentTab === 'favorites') {
+                renderFavorites();
+            }
+            if (state.activeModalWallpaper && state.activeModalWallpaper.id === wallId) {
+                syncModalFavoriteButton();
+            }
+            updateNavFavBadge();
+        }
+
+        function toggleFavoriteFromModal() {
+            if (!state.activeModalWallpaper) return;
+            toggleFavorite(state.activeModalWallpaper.id);
+        }
+
+        function syncModalFavoriteButton() {
+            if (!state.activeModalWallpaper) return;
+            const isFav = state.favorites.includes(state.activeModalWallpaper.id);
+            const favIcon = document.getElementById('modal-fav-icon');
+            const favText = document.getElementById('modal-fav-text');
+
+            if (favIcon) {
+                favIcon.className = isFav ? 'ph-fill ph-heart text-xl text-accentPurple' : 'ph ph-heart text-xl text-white';
+            }
+            if (favText) {
+                favText.textContent = isFav ? 'Saved in Favorites' : 'Save to Favorites';
+            }
+        }
+
+        function updateNavFavBadge() {
+            const badge = document.getElementById('nav-fav-badge');
+            if (badge) {
+                badge.classList.toggle('hidden', state.favorites.length === 0);
+            }
+        }
+
+        // ===========================
+        // FULLSCREEN PREVIEW MODAL
+        // ===========================
+        function openModal(wallId) {
+            const wall = WALLPAPERS.find(w => w.id === wallId);
+            if (!wall) return;
+
+            state.activeModalWallpaper = wall;
+
+            const modalImg = document.getElementById('modal-img');
+            const modalGradient = document.getElementById('modal-gradient');
+            const modalTitle = document.getElementById('modal-title');
+            const modalCategory = document.getElementById('modal-category');
+            const modalResolution = document.getElementById('modal-resolution');
+            const modalAuthor = document.getElementById('modal-author');
+            const modal = document.getElementById('preview-modal');
+
+            if (modalImg) {
+                delete modalImg.dataset.fallbackApplied;
+                modalImg.className = wall.id === 'w6'
+                    ? 'absolute inset-0 w-full h-full object-cover stealth-coupe-img'
+                    : 'absolute inset-0 w-full h-full object-cover';
+                modalImg.src = wall.url || '';
+            }
+            if (modalGradient) {
+                modalGradient.className = wall.id === 'w6'
+                    ? 'absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/75 pointer-events-none'
+                    : 'absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/90 pointer-events-none';
+            }
+            if (modalTitle) modalTitle.textContent = wall.title || 'Wallpaper';
+            if (modalCategory) modalCategory.textContent = wall.category || 'Collection';
+            if (modalResolution) modalResolution.textContent = wall.resolution || '1080px wide';
+            if (modalAuthor) modalAuthor.textContent = wall.author || 'WALLORA';
+
+            syncModalFavoriteButton();
+
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('preview-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            document.body.style.overflow = '';
+            state.activeModalWallpaper = null;
+            if (modalOpenTimeout) {
+                clearTimeout(modalOpenTimeout);
+                modalOpenTimeout = null;
+            }
+        }
+
+        function openExternalLink(url, guidanceMessage) {
+            try {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            } catch (error) {
+                console.warn('WALLORA External Link Error:', error);
+            }
+            if (guidanceMessage) {
+                showToast(guidanceMessage, 'ph-fill ph-info text-accentBlue');
+            }
+        }
+
+        function openOriginalImage() {
+            if (!state.activeModalWallpaper || !state.activeModalWallpaper.url) return;
+            openExternalLink(
+                state.activeModalWallpaper.url,
+                "If the image doesn't open, try Download or long-press the wallpaper to save it."
+            );
+        }
+
+        // ===========================
+        // DOWNLOAD WALLPAPER FEATURE
+        // ===========================
+        let isDownloadingWallpaper = false;
+
+        function buildWallpaperFilename(wall) {
+            const base = (wall && wall.title ? wall.title : 'wallpaper')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+            return `wallora-${base || 'wallpaper'}.jpg`;
+        }
+
+        async function downloadWallpaper() {
+            if (!state.activeModalWallpaper || !state.activeModalWallpaper.url || isDownloadingWallpaper) return;
+
+            const wall = state.activeModalWallpaper;
+            const btn = document.getElementById('modal-download-btn');
+            const icon = document.getElementById('modal-download-icon');
+
+            isDownloadingWallpaper = true;
+            if (btn) btn.disabled = true;
+            if (icon) icon.className = 'ph ph-spinner-gap text-xl animate-spin';
+
+            const filename = buildWallpaperFilename(wall);
+
+            try {
+                const response = await fetch(wall.url, { mode: 'cors' });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+                showToast('Download started', 'ph-fill ph-check-circle text-accentPurple');
+            } catch (error) {
+                console.warn('WALLORA Download Fallback:', error);
+                openExternalLink(wall.url, 'Open Original to save or long-press the image to save');
+            } finally {
+                isDownloadingWallpaper = false;
+                if (btn) btn.disabled = false;
+                if (icon) icon.className = 'ph ph-download-simple text-xl';
+            }
+        }
+
+        // ===========================
+        // SET AS WALLPAPER FEATURE
+        // ===========================
+        let isSettingWallpaper = false;
+        let modalOpenTimeout = null;
+
+        function openExternalFallback(url, guidanceMessage) {
+            if (modalOpenTimeout) {
+                clearTimeout(modalOpenTimeout);
+                modalOpenTimeout = null;
+            }
+            openExternalLink(url, guidanceMessage);
+        }
+
+        async function setAsWallpaper() {
+            if (!state.activeModalWallpaper || !state.activeModalWallpaper.url || isSettingWallpaper) return;
+
+            const wall = state.activeModalWallpaper;
+            const btn = document.getElementById('modal-set-wallpaper-btn');
+            const icon = document.getElementById('modal-set-wallpaper-icon');
+            const text = document.getElementById('modal-set-wallpaper-text');
+
+            isSettingWallpaper = true;
+            if (btn) btn.disabled = true;
+            if (icon) icon.className = 'ph ph-spinner-gap text-xl animate-spin';
+            if (text) text.textContent = 'Preparing...';
+
+            try {
+                if (window.AndroidWallpaper && typeof window.AndroidWallpaper.setWallpaper === 'function') {
+                    const result = await window.AndroidWallpaper.setWallpaper(wall.url);
+                    if (result === true || (result && result.success === true)) {
+                        showToast('Wallpaper updated successfully', 'ph-fill ph-check-circle text-accentPurple');
+                        return;
+                    }
+                    if (result === false || (result && result.success === false)) {
+                        openExternalFallback(
+                            wall.url,
+                            'Save the image, then set it from your Gallery or phone Settings.'
+                        );
+                        return;
+                    }
+                    showToast('Sent to Android wallpaper handler.', 'ph-fill ph-info text-accentBlue');
+                    return;
+                }
+
+                if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Wallpaper && typeof window.Capacitor.Plugins.Wallpaper.set === 'function') {
+                    const result = await window.Capacitor.Plugins.Wallpaper.set({ url: wall.url });
+                    if (result === true || (result && result.success === true)) {
+                        showToast('Wallpaper updated successfully', 'ph-fill ph-check-circle text-accentPurple');
+                        return;
+                    }
+                    if (result === false || (result && result.success === false)) {
+                        openExternalFallback(
+                            wall.url,
+                            'Save the image, then set it from your Gallery or phone Settings.'
+                        );
+                        return;
+                    }
+                    showToast('Sent to Capacitor wallpaper plugin.', 'ph-fill ph-info text-accentBlue');
+                    return;
+                }
+
+                openExternalFallback(
+                    wall.url,
+                    'Save the image, then set it from your Gallery or phone Settings.'
+                );
+            } catch (error) {
+                console.error('WALLORA Set Wallpaper Error:', error);
+                openExternalFallback(
+                    wall.url,
+                    'Save the image, then set it from your Gallery or phone Settings.'
+                );
+            } finally {
+                isSettingWallpaper = false;
+                if (btn) btn.disabled = false;
+                if (icon) icon.className = 'ph ph-device-mobile-camera text-xl';
+                if (text) text.textContent = 'Set Wallpaper';
+            }
+        }
+
+        // ===========================
+        // TOAST NOTIFICATION
+        // ===========================
+        let toastTimeout;
+        function showToast(message, iconClass) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+            if (!toast || !msgEl || !iconEl) return;
+
+            msgEl.textContent = message;
+            iconEl.className = `${iconClass} text-base`;
+
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 2200);
+        }
+    </script>
+</body>
+</html>
+```
